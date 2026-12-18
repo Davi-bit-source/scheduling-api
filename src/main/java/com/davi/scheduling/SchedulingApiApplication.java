@@ -1,4 +1,4 @@
-package com.davi_bit_source.scheduling_api;
+package com.davi.scheduling;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

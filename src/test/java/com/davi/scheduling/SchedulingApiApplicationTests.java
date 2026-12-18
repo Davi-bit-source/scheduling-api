@@ -1,4 +1,4 @@
-package com.davi_bit_source.scheduling_api;
+package com.davi.scheduling;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
