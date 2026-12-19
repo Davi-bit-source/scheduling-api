@@ -57,7 +57,7 @@ The response should contain `"status":"UP"`.
 The project follows a layered architecture. Packages are created as the first class of each layer is added.
 
 ```
-src/main/java/<base-package>
+src/main/java/com/davi/scheduling
 ├── controller   # REST endpoints
 ├── service      # business rules
 ├── repository   # data access (Spring Data JPA)
