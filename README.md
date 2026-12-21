@@ -1,4 +1,5 @@
 # scheduling-api
+
 RESTful scheduling API built with Spring Boot, Spring Data JPA and PostgreSQL. Practice project covering layered architecture, unit testing, Docker and CI/CD.
 
 **Status:** under development. Features marked as *planned* are not implemented yet.
@@ -7,14 +8,14 @@ RESTful scheduling API built with Spring Boot, Spring Data JPA and PostgreSQL. P
 
 **Current**
 - Java 21
-- Spring Boot 4.2.1 (Web MVC, Validation, Actuator, DevTools)
+- Spring Boot 4.2.1 (Web MVC, Validation, Actuator, DevTools, Data JPA)
+- PostgreSQL 18, running in a container with Docker Compose
 - Maven (Maven Wrapper included, no local Maven installation needed)
 
 **Planned**
-- Spring Data JPA + PostgreSQL
 - Flyway migrations
 - JUnit 5 + Mockito
-- Docker and Docker Compose
+- Dockerfile for the API and a complete Docker Compose setup (API + database)
 - GitHub Actions (CI)
 - Monitoring with Actuator, Prometheus and Grafana
 
@@ -24,33 +25,94 @@ RESTful scheduling API built with Spring Boot, Spring Data JPA and PostgreSQL. P
 
 - JDK 21
 - Git
+- Docker, with Docker Compose
 
 ### Run locally
+
+Run all commands from the project root.
+
+**1. Clone the repository**
 
 ```bash
 git clone https://github.com/Davi-bit-source/scheduling-api.git
 cd scheduling-api
 ```
 
-On Windows (PowerShell):
+**2. Create your `.env` file**
 
-```powershell
-.\mvnw.cmd spring-boot:run
+Copy the example file and fill in the values (use a development-only password).
+
+```bash
+cp .env.example .env
 ```
 
-On Linux/macOS:
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+| Variable | Description |
+|---|---|
+| `POSTGRES_DB` | Name of the database created on the first startup |
+| `POSTGRES_USER` | Database user |
+| `POSTGRES_PASSWORD` | Password of the database user |
+
+The `.env` file is ignored by Git and must never be committed.
+
+**3. Start the database**
+
+```bash
+docker compose up -d
+```
+
+**4. Run the application**
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-The application starts on port `8080`. To check that it is running, open:
+On Windows PowerShell:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+**5. Check that it is running**
+
+Open:
 
 ```
 http://localhost:8080/actuator/health
 ```
 
 The response should contain `"status":"UP"`.
+
+### Database notes
+
+- PostgreSQL is exposed on port **5433** of your machine (port 5432 inside the container), to avoid conflicts with a PostgreSQL installed locally. If you change the port, update both `docker-compose.yml` and the datasource URL in `src/main/resources/application-dev.yml`.
+- Data is stored in the named volume `postgres_data`, so it survives container restarts and `docker compose down`.
+- The `POSTGRES_*` variables only take effect the first time the database is created. To start from scratch (this **deletes all data**), run `docker compose down -v`.
+- Stop the database without removing it: `docker compose stop`.
+
+### Configuration
+
+The application uses the `dev` profile by default. The datasource credentials are read from the `.env` file through `spring.config.import`, so no credentials are stored in the repository.
+
+| File | Purpose |
+|---|---|
+| `src/main/resources/application.yml` | Common settings, default profile and `.env` import |
+| `src/main/resources/application-dev.yml` | Datasource and JPA settings for development |
+| `docker-compose.yml` | PostgreSQL service and volume |
+| `.env.example` | Template for the required environment variables |
+
+### Tests
+
+```bash
+./mvnw test
+```
+
+The tests load the Spring context with the `dev` profile, so **the database must be running** (`docker compose up -d`). Test isolation (a dedicated test profile or Testcontainers) is planned.
 
 ## Project structure (planned)
 
@@ -81,19 +143,19 @@ Business rules:
 ## Roadmap
 
 - [x] Project setup (Spring Boot + Maven)
-- [ ] PostgreSQL with Docker and database configuration
+- [x] PostgreSQL with Docker and database configuration
 - [ ] Client CRUD
 - [ ] Service and Appointment CRUD with business rules
 - [ ] Unit and integration tests
 - [ ] API documentation (OpenAPI/Swagger)
 - [ ] CI with GitHub Actions
-- [ ] Dockerfile and Docker Compose
+- [ ] Dockerfile and Docker Compose for the API
 - [ ] Monitoring
 
 ## Development workflow
 
 - `main`: stable releases only
-- `develop`: integration branch
+- `develop`: integration branch (default branch)
 - `feature/*`: one branch per Issue, merged into `develop` through Pull Requests
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, `docs:`, `test:`)
 
