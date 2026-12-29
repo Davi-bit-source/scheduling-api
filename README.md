@@ -11,9 +11,9 @@ RESTful scheduling API built with Spring Boot, Spring Data JPA and PostgreSQL. P
 - Spring Boot 4.2.1 (Web MVC, Validation, Actuator, DevTools, Data JPA)
 - PostgreSQL 18, running in a container with Docker Compose
 - Maven (Maven Wrapper included, no local Maven installation needed)
+- Flyway migrations
 
 **Planned**
-- Flyway migrations
 - JUnit 5 + Mockito
 - Dockerfile for the API and a complete Docker Compose setup (API + database)
 - GitHub Actions (CI)
@@ -95,6 +95,13 @@ The response should contain `"status":"UP"`.
 - The `POSTGRES_*` variables only take effect the first time the database is created. To start from scratch (this **deletes all data**), run `docker compose down -v`.
 - Stop the database without removing it: `docker compose stop`.
 
+### Database migrations
+
+The schema is versioned with Flyway. Migrations live in `src/main/resources/db/migration` and run automatically on application startup.
+
+- Never edit a migration that has already been applied. Create a new one (`V2__...`) instead.
+- Hibernate runs with `ddl-auto: validate`: it checks the entities against the schema and never changes it.
+
 ### Configuration
 
 The application uses the `dev` profile by default. The datasource credentials are read from the `.env` file through `spring.config.import`, so no credentials are stored in the repository.
@@ -144,6 +151,7 @@ Business rules:
 
 - [x] Project setup (Spring Boot + Maven)
 - [x] PostgreSQL with Docker and database configuration
+- [x] Flyway migrations and clients table
 - [ ] Client CRUD
 - [ ] Service and Appointment CRUD with business rules
 - [ ] Unit and integration tests
